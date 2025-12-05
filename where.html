@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地理数据可视化 - OpenStreetMap</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin=""/>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        #map {
+            height: 600px;
+            width: 100%;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .info {
+            margin: 10px 0;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>地理数据可视化</h1>
+        <p class="info">基于 OpenStreetMap 的地理位置显示</p>
+        <p class="info">总共 <span id="pointCount">0</span> 个地点</p>
+    </div>
+    
+    <div id="map"></div>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
+            crossorigin=""></script>
+    
+    <!-- 数据文件 -->
+    <script src="where.js"></script>
+    
+    <script>
+        // 初始化地图 - 使用 OpenStreetMap
+        var map = L.map('map').setView([0, 0], 2);
+        
+        // 添加 OpenStreetMap 图层
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 18
+        }).addTo(map);
+        
+        // 创建标记图层组
+        var markers = L.layerGroup().addTo(map);
+        
+        // 统计和显示点数
+        document.getElementById('pointCount').textContent = myData.length;
+        
+        // 添加所有数据点到地图
+        var bounds = L.latLngBounds(); // 用于自动调整地图视野
+        
+        for (var i = 0; i < myData.length; i++) {
+            var item = myData[i];
+            var lat = item[0];
+            var lng = item[1];
+            var name = item[2];
+            
+            // 创建标记
+            var marker = L.marker([lat, lng])
+                .bindPopup('<b>' + name + '</b><br>纬度: ' + lat + '<br>经度: ' + lng);
+            
+            // 添加到标记组
+            markers.addLayer(marker);
+            
+            // 扩展地图视野以包含此点
+            bounds.extend([lat, lng]);
+        }
+        
+        // 自动调整地图视野以显示所有标记
+        if (myData.length > 0) {
+            map.fitBounds(bounds, { padding: [20, 20] });
+        }
+        
+        // 如果只有一个点，设置合适的缩放级别
+        if (myData.length === 1) {
+            map.setZoom(10);
+        }
+        
+        console.log('成功加载 ' + myData.length + ' 个地理位置点');
+    </script>
+</body>
+</html>
